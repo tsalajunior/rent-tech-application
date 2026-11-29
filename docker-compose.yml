@@ -27,17 +27,34 @@ services:
     command: python manage.py runserver 0.0.0.0:8000
     volumes:
       - .:/app
-    ports:
-      - "8000:8000"
     environment:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_HOST=db # Nom du service conteneur pour Django à l'intérieur du réseau Docker
       - POSTGRES_PORT=5432 # Port interne de PostgreSQL dans le conteneur
+      - DJANGO_DEBUG=${DJANGO_DEBUG:-False}
+      - RENTTECH_LAN_IP=${RENTTECH_LAN_IP:-192.168.1.12}
     depends_on:
       db:
         condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: renttech_caddy_container
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./core/static:/srv/static:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      - RENTTECH_LAN_IP=${RENTTECH_LAN_IP:-192.168.1.12}
+    depends_on:
+      - web
 
   scheduler:
     build: .
@@ -58,3 +75,5 @@ services:
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:

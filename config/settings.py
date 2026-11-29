@@ -16,9 +16,14 @@ dotenv.load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = "django-insecure-*bl_q$$t-0k*ih835%#clu5i1%n00ra#xxxjyg=q%uwk0vy5!h"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = ["127.0.0.1", "localhost", "192.168.1.10"]
+RENTTECH_LAN_IP = os.getenv("RENTTECH_LAN_IP", "192.168.1.12")
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", RENTTECH_LAN_IP]
+CSRF_TRUSTED_ORIGINS = [f"https://{RENTTECH_LAN_IP}"]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_NAME = "renttech_sessionid"

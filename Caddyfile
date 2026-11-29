@@ -1,0 +1,16 @@
+{
+    default_sni {$RENTTECH_LAN_IP}
+}
+
+https://{$RENTTECH_LAN_IP} {
+    tls internal
+
+    handle_path /static/* {
+        root * /srv/static
+        file_server
+    }
+
+    handle {
+        reverse_proxy web:8000
+    }
+}
