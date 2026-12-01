@@ -1,0 +1,104 @@
+1. Fonctionnalités à tester, par priorité
+
+P0 — Critiques : données, droits et cycle de location
+
+Cloisonnement des données par agence
+    Un employé ne voit et ne modifie que les clients, équipements, locations, rapports et exports de son agence.
+    Les accès directs à des données d’une autre agence sont refusés.
+    Un administrateur central conserve sa vue inter-agences.
+    Le README signale que les accès du personnel dans l’administration Django restent à vérifier : à inclure dans les premiers tests.
+
+Création d’une location
+    Refuser un client ou un équipement appartenant à une autre agence.
+    Refuser un équipement indisponible ou déjà réservé.
+    Vérifier les dates : début pas avant aujourd’hui, retour après le début.
+    Vérifier que la réservation est cohérente et enregistrée sans réservation partielle.
+    Vérifier que le tarif appliqué est conservé dans l’historique, même si le tarif de l’équipement change ensuite.
+
+Retour, annulation et prolongation
+    Tester les transitions entre location active, terminée, annulée et en retard.
+    Respecter la limite d’annulation de 24 heures et les règles de prolongation.
+    Vérifier qu’une location terminée ou annulée ne peut plus être modifiée comme une location active.
+
+Calculs financiers
+    Vérifier la durée en jours calendaires, le loyer et la caution initiale de 50 %.
+    Vérifier la pénalité de retard de 10 % par jour et que la caution estimée à restituer ne devient jamais négative.
+    Vérifier les montants prévus lors d’une annulation.
+    Ne pas tester de paiement réel : le README précise que l’application calcule des montants, mais n’encaisse ni ne rembourse.
+
+
+P1 — Importantes : exploitation quotidienne
+
+Authentification et autorisations
+    Connexion, déconnexion, pages protégées et actions interdites aux rôles non autorisés.
+    Vérifier notamment les actions réservées à l’administration centrale.
+
+Gestion des clients, équipements, catégories et agences
+    Tester les principaux parcours de création, consultation et modification, ainsi que les restrictions par rôle et agence.
+
+Tableaux de bord et indicateurs
+    Vérifier que statistiques et montants correspondent au périmètre de l’utilisateur et aux locations concernées.
+
+Rapports PDF, reçus et exports CSV
+    Vérifier que le document est généré, exploitable et limité aux données autorisées pour l’agence.
+
+Notifications et rappels d’échéance
+    Vérifier le contenu et le destinataire des notifications.
+    Tester le calcul de l’échéance à 08:00 dans le fuseau Asia/Kolkata.
+
+
+P2 — À couvrir ensuite : interface et PWA
+
+Interface responsive
+    Vérifier les parcours essentiels sur une taille d’écran mobile et une taille d’écran desktop.
+
+PWA et mode hors connexion
+    Vérifier manifeste, icônes et activation du service worker.
+    Hors connexion, vérifier l’écran informatif prévu.
+    Vérifier que les pages authentifiées et les opérations métier ne sont pas mises en cache.
+
+-----------------------------------------------------------------------------------------------------------------------
+
+2. Structure de tests suggérée
+
+tests Django existants sont regroupés dans core/tests.py.  les conserver et ajouter une suite d’end-to-end séparée
+tests/
+├── conftest.py
+├── e2e/
+│   ├── test_auth.py
+│   ├── test_agency_isolation.py
+│   ├── test_rental_flow.py
+│   ├── test_reports.py
+│   └── test_pwa.py
+└── pages/
+    ├── login_page.py
+    └── rentals_page.py
+
+pages/ sert à centraliser les interactions avec les pages si la suite Playwright grossit. 
+Les règles métier précises — calculs, limites de dates, permissions — sont souvent plus fiables et plus rapides à tester aussi avec les tests Django, sans navigateur.
+
+3. Configuration et dépendances
+
+À installer pour le socle :
+    pytest — exécution et découverte des tests;
+    pytest-django — intégration avec Django et sa base de données de test;
+    pytest-playwright — intégration de Playwright avec pytest;
+    le navigateur Playwright choisi, Chromium pour commencer.
+
+Installation, depuis l’environnement virtuel du projet :
+    pip install pytest pytest-django pytest-playwright
+    playwright install chromium
+
+Dans la configuration pytest à la racine du dépôt, prévoir :
+    le module de paramètres Django (config.settings);
+    les motifs de découverte incluant tests.py et les fichiers test_*.py;
+    des marqueurs facultatifs comme e2e et pwa, pour sélectionner les suites;
+    Chromium comme navigateur initial.
+
+Pour l’exécution, utilisez une base de test isolée : pytest-django peut gérer sa création à partir de la configuration Django. 
+Ne pas diriger les tests vers des données de développement ou de production. 
+Comme le projet utilise PostgreSQL, vérifier que l’utilisateur de base de données peut créer et supprimer la base de test.
+
+Pour les tests navigateur, le plus simple est de lancer Django avec le serveur de test fourni par pytest-django (live_server), 
+plutôt que de dépendre d’un serveur déjà lancé à la main. Le mode hors connexion et le service worker PWA pourront être testés dans une suite dédiée; 
+pour le service worker, utilisez un contexte sécurisé — localhost convient pour le développement — et non une adresse LAN HTTP.
