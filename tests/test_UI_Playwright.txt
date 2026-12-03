@@ -1,0 +1,402 @@
+PLAN DE TESTS UI PLAYWRIGHT — RENTTECH
+======================================
+
+Compose dédié qui lance la base, l’application et le runner Firefox dans le même réseau Docker, sans réutiliser le volume du développement
+
+
+Objectif
+--------
+Ce plan organise une suite de tests de bout en bout avec Playwright pour
+pratiquer les notions de test UI sur les fonctionnalités déjà présentes dans
+RentTech. Les scénarios passent par l'interface web et vérifient ce qu'un
+utilisateur voit et peut faire dans un navigateur.
+
+Ils complètent les tests Django de core/tests.py; ils ne les remplacent pas.
+Les tests UI ne doivent pas tenter de reproduire toutes les vérifications
+unitaires des calculs métier.
+
+Périmètre observé
+-----------------
+RentTech utilise des templates Django rendus côté serveur. Les parcours UI
+disponibles comprennent notamment :
+- connexion, navigation, profil et déconnexion;
+- gestion des clients, équipements, catégories, agences et utilisateurs;
+- création, consultation, modification, retour, annulation et prolongation
+  des locations;
+- tableaux de bord, statistiques, finances, PDF, exports CSV et notifications;
+- manifeste PWA, service worker et écran informatif hors connexion.
+
+Les éléments visibles et libellés de l'interface peuvent évoluer. Les tests
+devront privilégier les rôles accessibles, labels et textes explicites, et ne
+recourir aux sélecteurs CSS qu'en dernier recours.
+
+Priorités
+---------
+P0 — Parcours essentiels et risques métier
+  1. Connexion, pages protégées, rôles et déconnexion.
+  2. Création d'une location avec client, dates, équipements et récapitulatif.
+  3. Retour, annulation dans et hors délai, prolongation d'une location.
+  4. Cloisonnement agence dans les pages, les actions et les exports.
+
+P1 — Opérations de gestion et consultation
+  5. Clients, équipements, catégories, agences et utilisateurs.
+  6. Listes, filtres, pagination et détails.
+  7. Tableau de bord, statistiques, finances et rapports.
+  8. Notifications, lecture et rappels visibles.
+
+P2 — Présentation, fichiers et PWA
+  9. Responsive desktop/mobile et navigation mobile.
+ 10. Téléchargements PDF/CSV et erreurs utiles.
+ 11. Installation et comportement hors connexion de la PWA.
+
+
+Parcours de pratique détaillés
+==============================
+
+Étape 0 — Préparer un environnement répétable
+----------------------------------------------
+Objectif : éviter que les tests dépendent de données personnelles ou d'un
+ordre d'exécution particulier.
+
+- Exécuter l'application dans un environnement de test isolé, jamais contre
+  une base de production.
+- Préparer des données identifiables pour deux agences :
+  administrateur central, employé de chaque agence, clients, équipements
+  disponibles, équipement en maintenance, location active et location
+  échue.
+- Réinitialiser ou recréer ces données pour chaque scénario qui modifie l'état.
+- Conserver les identifiants de test hors des fichiers versionnés; ne pas
+  réutiliser de comptes réels.
+- Démarrer Django avec le serveur de test et utiliser une URL locale. Un
+  compte créé par un scénario doit être supprimé ou isolé par le mécanisme de
+  préparation des données.
+
+Notions Playwright à pratiquer :
+- fixtures partagées et fixtures de scénario;
+- hooks de préparation et nettoyage;
+- tests indépendants, répétables et exécutables seuls;
+- configuration de l'URL de base et des délais d'attente;
+- exécution ciblée d'un fichier ou d'un scénario.
+
+
+Étape 1 — Connexion, navigation et autorisations (P0)
+-----------------------------------------------------
+Scénarios :
+- Un utilisateur non connecté qui ouvre une page métier est redirigé vers
+  l'écran de connexion.
+- Connexion valide : l'utilisateur arrive au tableau de bord et voit son
+  identité et son agence.
+- Connexion invalide : le message d'erreur est visible et la session reste
+  non authentifiée.
+- L'administrateur central voit les liens de gestion des agences, catégories
+  et utilisateurs; un employé ne les voit pas.
+- Un employé essaie aussi d'ouvrir directement une URL réservée : il n'obtient
+  pas l'écran protégé et aucune donnée interdite ne s'affiche.
+- La déconnexion termine la session; un accès ultérieur à une page protégée
+  requiert une nouvelle connexion.
+
+Notions Playwright :
+- locators par rôle, nom accessible, label et texte;
+- remplir et soumettre un formulaire;
+- assertions de visibilité, de texte, d'URL et de redirection;
+- vérification d'une erreur de formulaire;
+- fonctions/fixtures d'authentification par rôle;
+- distinguer masquer un lien dans l'interface et refuser réellement l'accès.
+
+À éviter : partager un état de session entre scénarios avec des rôles
+différents. Si un état d'authentification réutilisable est introduit, le
+séparer au minimum par rôle et le garder hors du dépôt.
+
+
+Étape 2 — Création d'une location et interactions dynamiques (P0)
+-----------------------------------------------------------------
+Scénario nominal :
+- Depuis le tableau de bord, ouvrir « Nouvelle location ».
+- Choisir une agence puis vérifier que le choix du client est cohérent avec
+  cette agence.
+- Rechercher un équipement par nom puis par référence dans les suggestions.
+- Ajouter un ou plusieurs équipements et vérifier leur présence dans le
+  récapitulatif.
+- Modifier les dates et vérifier le calcul affiché du loyer, de la caution
+  (50 %) et du total comptoir.
+- Retirer un équipement et vérifier la mise à jour des montants.
+- Valider la location; vérifier le retour à l'écran attendu, puis retrouver
+  la location dans la liste et son détail.
+
+Scénarios d'erreur :
+- Envoyer le formulaire sans client ou sans équipement lorsque l'interface le
+  permet; vérifier le message de validation.
+- Essayer une date de début passée ou une date de retour qui n'est pas après
+  la date de début; vérifier le refus et l'absence de location créée.
+- Vérifier qu'un équipement en maintenance ou déjà engagé n'est pas proposé
+  comme disponible, et que le serveur refuse quand même une soumission
+  invalide.
+- Changer d'agence après avoir choisi un client ou commencé une recherche;
+  vérifier que les choix incompatibles sont réinitialisés ou filtrés.
+
+Notions Playwright :
+- interactions avec selects, dates, champs de recherche et suggestions
+  JavaScript;
+- attente automatique d'un élément dynamique, sans temporisations fixes;
+- assertions de contenu et de montants calculés dans la page;
+- contrôle de l'absence d'une suggestion;
+- vérification d'un état avant/après une action;
+- scénario positif et scénarios négatifs.
+
+Point d'attention : les prix et règles sont calculés aussi côté serveur. Le
+test UI vérifie l'expérience visible et le résultat enregistré dans l'interface,
+pas seulement la valeur d'un champ caché ou un détail d'implémentation DOM.
+
+
+Étape 3 — Cycle de vie : détail, retour, annulation, prolongation (P0)
+----------------------------------------------------------------------
+Parcours de retour :
+- Ouvrir les actions d'une location active, choisir le retour et accepter la
+  boîte de confirmation.
+- Vérifier l'état terminé, la date réelle, la libération de l'équipement et
+  les montants de caution/retard présentés.
+- Recharger la page et vérifier que l'état persiste.
+- Tenter un second retour et vérifier qu'une location déjà terminée ne peut
+  pas être clôturée une nouvelle fois.
+
+Parcours d'annulation :
+- Annuler une location encore dans le délai de 24 heures et accepter la
+  confirmation.
+- Vérifier l'état annulé, les montants indicatifs (90 % du loyer et totalité
+  de la caution) et la disponibilité de l'équipement.
+- Pour une location dont le délai est dépassé, vérifier que l'action est
+  absente ou signalée comme impossible et que l'état ne change pas.
+
+Parcours de prolongation :
+- Ouvrir le détail d'une location active, fournir une nouvelle échéance
+  postérieure et valider.
+- Vérifier l'échéance affichée, le supplément, le nouveau total et la trace
+  de prolongation visible.
+- Fournir une date invalide ou antérieure/égale à l'échéance; vérifier les
+  erreurs et l'absence de prolongation enregistrée.
+- Avec un employé d'une autre agence, tenter d'ouvrir et de prolonger la
+  location d'une autre agence; vérifier le refus.
+
+Notions Playwright :
+- menus d'actions et éléments conditionnels;
+- gestion des boîtes de dialogue JavaScript : accepter puis refuser une
+  confirmation, selon les scénarios;
+- formulaires, validations et messages flash;
+- tester des transitions d'état plutôt qu'un simple chargement de page;
+- rechargement et persistance de l'état.
+
+
+Étape 4 — Cloisonnement et rôles entre deux agences (P0)
+-------------------------------------------------------
+- Se connecter comme employé de l'agence A et vérifier que ses listes,
+  clients, équipements, locations, statistiques et finances n'exposent pas
+  les données de l'agence B.
+- Vérifier que les actions d'édition ne permettent pas de déplacer un client
+  vers l'autre agence.
+- Saisir directement l'URL d'un détail de l'agence B avec le compte A.
+- Tenter une action sur une location de l'agence B et vérifier le refus, sans
+  modification de la location.
+- Répéter les parcours nécessaires comme administrateur central et vérifier
+  l'accès inter-agences prévu.
+
+Notions Playwright :
+- contextes de navigateur indépendants pour isoler cookies et sessions;
+- tests paramétrés par rôle et agence;
+- contrôle d'accès positif et négatif;
+- vérification d'informations absentes, pas uniquement de boutons cachés;
+- isolation des scénarios pour éviter qu'un login reste actif d'un test à
+  l'autre.
+
+
+Étape 5 — Gestion des données et formulaires (P1)
+------------------------------------------------
+Parcours à couvrir avec les rôles permis :
+- créer et modifier un client;
+- créer ou modifier un équipement et vérifier la recherche par nom/référence;
+- créer/modifier une catégorie et vérifier le refus de suppression si des
+  équipements lui sont rattachés;
+- créer/modifier une agence comme administrateur et vérifier le refus de
+  suppression si des données y sont liées;
+- créer un employé rattaché à une agence et vérifier qu'il ne reçoit pas les
+  droits d'administrateur;
+- vérifier les erreurs de saisie et la conservation des valeurs déjà entrées.
+
+Notions Playwright :
+- champs texte, selects et cases à cocher;
+- formulaires valides et invalides;
+- contrôles d'unicité et messages de contrainte présentés à l'utilisateur;
+- dialogue ou page de confirmation de suppression, puis annulation et
+  confirmation;
+- assertions de lignes ajoutées/modifiées et de messages de succès.
+
+
+Étape 6 — Listes, recherche, filtres et pagination (P1)
+------------------------------------------------------
+- Dans les listes de clients et locations, utiliser les filtres disponibles
+  et vérifier les résultats visibles.
+- Tester une période prédéfinie et une période personnalisée.
+- Parcourir les pages suivantes/précédentes; vérifier que filtres et tri restent
+  présents après navigation.
+- Vérifier l'état vide lorsque aucun résultat ne correspond.
+- Ouvrir le menu d'actions d'une ligne et accéder au détail correspondant.
+
+Notions Playwright :
+- lignes et cellules de tableau, nombre d'éléments et contenu exact;
+- champs de filtre, URL avec paramètres de recherche;
+- pagination et navigation;
+- menu déroulant, visibilité et fermeture;
+- assertions d'état vide.
+
+
+Étape 7 — Tableau de bord, statistiques et finances (P1)
+-------------------------------------------------------
+- Vérifier les indicateurs du tableau de bord avec des données de test connues.
+- Dans les statistiques, filtrer par période et statut; vérifier graphiques,
+  légendes et indicateurs accessibles.
+- Dans les finances, appliquer une période et, comme administrateur, une
+  agence; vérifier les indicateurs et les lignes de locations en attente.
+- Avec un employé, vérifier que le filtre d'agence inter-agences n'est pas
+  proposé et que les résultats restent bornés à son agence.
+- Soumettre des filtres invalides et vérifier l'affichage d'une erreur sans
+  page cassée.
+
+Notions Playwright :
+- assertions de texte et de données dans plusieurs sections;
+- filtres et formulaires GET;
+- comparaison visuelle facultative pour les graphiques uniquement si leur
+  rendu est stable;
+- différence entre indicateurs calculés et paiements réellement effectués.
+
+
+Étape 8 — Téléchargements PDF/CSV (P1)
+--------------------------------------
+- Depuis une location, télécharger le reçu PDF et vérifier que le navigateur
+  déclenche le téléchargement avec un nom et un type attendus.
+- Depuis les finances, télécharger le rapport PDF avec les filtres choisis.
+- Télécharger les exports CSV des listes disponibles.
+- Vérifier le nom du fichier et que le contenu correspond au filtre et au rôle
+  de l'utilisateur, sans donnée de l'autre agence.
+
+Notions Playwright :
+- événements de téléchargement et nom de fichier;
+- traitement prudent des fichiers temporaires;
+- vérification du type et d'un contenu représentatif;
+- téléchargement autorisé/refusé selon le rôle.
+
+Les tests ne doivent pas affirmer qu'un montant estimé constitue un paiement
+encaissé ou remboursé.
+
+
+Étape 9 — Notifications (P1)
+----------------------------
+- Ouvrir la liste de notifications et vérifier le compteur non lu.
+- Ouvrir une notification, vérifier la navigation vers sa cible et son passage
+  à l'état lu.
+- Vérifier qu'un autre employé ne peut pas ouvrir la notification du premier.
+- Vérifier les notifications générées par les actions visibles pertinentes,
+  sans dépendre d'une heure réelle d'exécution du planificateur.
+
+Notions Playwright :
+- navigation depuis un élément de liste;
+- vérification d'un état qui change;
+- sessions multi-utilisateurs isolées;
+- test d'une action interdite via URL.
+
+
+Étape 10 — Responsive et navigation mobile (P2)
+------------------------------------------------
+- Rejouer connexion, navigation, liste de locations et création de location
+  avec une fenêtre desktop et une taille mobile représentative.
+- Sur mobile, ouvrir/fermer le menu hamburger et accéder à une page métier.
+- Vérifier que les actions principales restent visibles et utilisables, que
+  les formulaires ne débordent pas et que les tableaux restent consultables
+  horizontalement si nécessaire.
+- Utiliser un profil mobile Playwright pour vérifier le viewport et les
+  interactions tactiles de base.
+
+Notions Playwright :
+- projets ou scénarios avec tailles de viewport différentes;
+- émulation mobile et contrôles d'overflow;
+- interactions tactiles simples;
+- captures d'écran utiles au diagnostic.
+
+
+Étape 11 — PWA et mode hors connexion (P2)
+------------------------------------------
+- En contexte sécurisé de développement (localhost) ou en HTTPS, ouvrir la
+  page et vérifier que le manifeste et les icônes sont servis.
+- Attendre l'enregistrement puis l'activation du service worker.
+- Après un premier chargement, couper le réseau du contexte navigateur et
+  naviguer vers une page : vérifier l'écran informatif hors connexion.
+- Vérifier qu'une page authentifiée et les données métier ne sont pas
+  restaurées depuis le cache.
+- Rétablir le réseau et vérifier le retour normal à l'application.
+
+Notions Playwright :
+- événements du navigateur et évaluation limitée à l'état observable;
+- contrôle du service worker;
+- mode hors connexion et restauration du réseau;
+- contexte sécurisé nécessaire à l'API PWA;
+- diagnostic avec trace et capture d'écran.
+
+
+Pratiques transversales à appliquer
+===================================
+
+Sélecteurs et assertions
+------------------------
+- Préférer, dans cet ordre, les rôles/noms accessibles, labels, placeholders,
+  textes stables et attributs explicitement dédiés aux tests.
+- Éviter les sélecteurs dépendant de classes Tailwind, de la structure profonde
+  du DOM ou d'indices de position fragiles.
+- Vérifier l'utilisateur voit le résultat : texte, état, URL, ligne, erreur,
+  téléchargement ou navigation.
+- N'utiliser des assertions sur le DOM interne que pour une nécessité réelle.
+
+Synchronisation et fiabilité
+---------------------------
+- S'appuyer sur les attentes automatiques et les assertions Playwright.
+- Ne pas utiliser de pauses fixes pour attendre un chargement ou une animation.
+- N'attendre explicitement une réponse réseau que si cette réponse est
+  pertinente au scénario; l'assertion principale reste orientée interface.
+- Faire en sorte qu'un échec indique l'étape et le résultat attendu.
+
+Organisation et diagnostic
+--------------------------
+- Regrouper les parcours par fonctionnalité et conserver un test focalisé sur
+  un comportement principal.
+- Mettre les données communes dans des fixtures, sans masquer les étapes
+  importantes d'un parcours UI.
+- Capturer trace, screenshot et éventuellement vidéo en cas d'échec; éviter
+  les traces contenant des identifiants personnels.
+- Commencer avec Chromium; ajouter Firefox/WebKit après stabilisation des
+  parcours, pour rechercher les problèmes de compatibilité navigateur.
+- Exécuter d'abord un scénario ciblé, puis la suite UI complète.
+
+Ordre conseillé de réalisation
+------------------------------
+Lot 1 : connexion, rôles, navigation et cloisonnement.
+Lot 2 : création de location nominale et validations visibles.
+Lot 3 : retour, annulation, prolongation et confirmations.
+Lot 4 : filtres, pagination, finances, exports et PDF.
+Lot 5 : gestion des référentiels et notifications.
+Lot 6 : responsive, service worker et mode hors connexion.
+
+Critères de fin
+---------------
+- Tous les scénarios P0 sont reproductibles et isolés des données réelles.
+- Les scénarios de rôles couvrent les vues visibles et les accès directs.
+- Les calculs visibles et états vérifiés utilisent des données déterministes.
+- Aucune attente fixe ne sert à masquer une synchronisation fragile.
+- Les tests PWA s'exécutent en contexte sécurisé.
+- Les échecs produisent assez de traces pour diagnostiquer le parcours sans
+  exposer de secrets.
+
+Hors périmètre de ce plan UI
+----------------------------
+- Vérification exhaustive des formules financières au centime près : à garder
+  principalement dans les tests Django de règles métier.
+- Charge, performance, sécurité offensive et compatibilité exhaustive de tous
+  les appareils.
+- Vérification qu'un paiement a été encaissé ou remboursé : RentTech affiche
+  des montants calculés/estimés et ne réalise pas ces règlements.
