@@ -1,0 +1,58 @@
+COMMANDES DE TEST UI — RENTTECH
+===============================
+
+Premier scénario
+----------------
+Test : test_admin_can_sign_in_and_reach_dashboard
+Fichier : tests/ui/Connexion, navigation et autorisations/test_auth_admin.py
+Navigateur : Firefox
+
+1. Démarrer la base et le serveur web de test :
+
+    docker compose -p renttech-ui-test -f docker-compose.ui-test.yml up -d db-test web-test
+
+2. Dans le même terminal PowerShell, depuis la racine du dépôt, définir les
+   réglages de test pour pytest lancé sur Windows :
+
+    $env:DJANGO_SETTINGS_MODULE = "config.settings_ui_test"
+    $env:POSTGRES_DB = "renttech_test"
+    $env:POSTGRES_USER = "renttech_test_user"
+    $env:POSTGRES_PASSWORD = "local_test_only"
+    $env:POSTGRES_HOST = "127.0.0.1"
+
+3. Exécuter le test et voir Firefox sur le bureau :
+
+    .\venv\Scripts\pytest.exe "tests\ui\Connexion, navigation et autorisations\test_auth_admin.py" --headed --slowmo=700 --base-url=http://127.0.0.1:8001
+
+`--headed` affiche la fenêtre Firefox. `--slowmo=700` ralentit les actions de
+700 ms pour suivre le parcours.
+
+4. Arrêter les services de test sans supprimer leur volume :
+
+    docker compose -p renttech-ui-test -f docker-compose.ui-test.yml down
+
+
+Autres exécutions validées pour ce scénario
+--------------------------------------------
+Exécution headless depuis Windows (Firefox local) :
+
+    .\venv\Scripts\pytest.exe "tests\ui\Connexion, navigation et autorisations\test_auth_admin.py" --base-url=http://127.0.0.1:8001
+
+Exécution headless dans le conteneur `ui-tests` (Firefox Docker) :
+
+    docker compose -p renttech-ui-test -f docker-compose.ui-test.yml run --rm ui-tests
+
+Ces deux exécutions ont retourné `1 passed`. Le runner Docker et le navigateur
+Firefox ont aussi été validés séparément.
+
+
+Installation des dépendances (si nécessaire)
+--------------------------------------------
+Depuis la racine du dépôt :
+
+    .\venv\Scripts\python.exe -m pip install -r requirements-test.txt
+    .\venv\Scripts\python.exe -m playwright install firefox
+
+La construction du runner Docker installe ses propres dépendances et Firefox;
+les commandes d’installation locale ne sont alors pas nécessaires pour
+l’exécution visible si Firefox est déjà installé.

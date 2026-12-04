@@ -5,8 +5,6 @@ services:
       POSTGRES_DB: renttech_test
       POSTGRES_USER: renttech_test_user
       POSTGRES_PASSWORD: local_test_only
-    ports:
-      - "127.0.0.1:5434:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U renttech_test_user -d renttech_test"]
       interval: 5s
@@ -14,6 +12,62 @@ services:
       retries: 10
     volumes:
       - renttech_ui_test_data:/var/lib/postgresql/data
+
+  web-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8001:8000"
+    command:
+      - sh
+      - -c
+      - >-
+        python manage.py migrate --noinput --settings=config.settings_ui_test &&
+        python manage.py seed_ui_test_data --settings=config.settings_ui_test &&
+        python manage.py runserver 0.0.0.0:8000 --settings=config.settings_ui_test
+    volumes:
+      - .:/app
+    environment:
+      POSTGRES_DB: renttech_test
+      POSTGRES_USER: renttech_test_user
+      POSTGRES_PASSWORD: local_test_only
+      POSTGRES_HOST: db-test
+      POSTGRES_PORT: "5432"
+      DJANGO_DEBUG: "True"
+    depends_on:
+      db-test:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/login/', timeout=2)
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+  ui-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui-test
+    command:
+      - pytest
+      - --base-url=http://web-test:8000
+    volumes:
+      - .:/app
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings_ui_test
+      POSTGRES_DB: renttech_test
+      POSTGRES_USER: renttech_test_user
+      POSTGRES_PASSWORD: local_test_only
+      POSTGRES_HOST: db-test
+      POSTGRES_PORT: "5432"
+    depends_on:
+      web-test:
+        condition: service_healthy
 
 volumes:
   renttech_ui_test_data:

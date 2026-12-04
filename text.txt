@@ -1,0 +1,34 @@
+isoler le Compose de test, puis démarrer PostgreSQL et 
+l’application de test, préparer les données fictives et 
+vérifier que le runner Playwright lance bien Firefox
+
+créer les services web-test et ui-tests dans Compose
+
+Comptes de test — 
+mot de passe commun : RentTechUiTest!2468
+
+ui_admin
+ui_employee_a
+ui_employee_b
+
+exécuter d'abord : 
+
+$env:DJANGO_SETTINGS_MODULE = "config.settings_ui_test"
+$env:POSTGRES_DB = "renttech_test"
+$env:POSTGRES_USER = "renttech_test_user"
+$env:POSTGRES_PASSWORD = "local_test_only"
+$env:POSTGRES_HOST = "127.0.0.1"
+
+docker compose -p renttech-ui-test -f docker-compose.ui-test.yml up -d db-test web-test
+
+après scénarios :
+docker compose -p renttech-ui-test -f docker-compose.ui-test.yml run --rm ui-tests
+
+Pour arrêter les services après :
+docker compose -p renttech-ui-test -f docker-compose.ui-test.yml down
+
+.\venv\Scripts\pytest.exe "tests\ui\Connexion, navigation et autorisations\test_auth_admin.py" --headed --slowmo=700 --base-url=http://127.0.0.1:8001
+
+
+2. Les URL attendues sont propres à l’exécution locale
+Les tests administrateur attendent des adresses en http://127.0.0.1:8001/.... Le runner Docker, lui, utilise http://web-test:8000. Une fois les tests réactivés, ces assertions risquent donc d’échouer dans Docker. Préférez vérifier le chemin indépendamment de l’hôte, comme le fait déjà le test d’authentification.

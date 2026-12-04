@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+venv
+env
+__pycache__
+*.py[cod]
+.pytest_cache
+staticfiles
+media
+text.txt
+rent tech docs/text.txt

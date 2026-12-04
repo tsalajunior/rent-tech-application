@@ -83,17 +83,17 @@ Notions Playwright à pratiquer :
 -----------------------------------------------------
 Scénarios :
 - Un utilisateur non connecté qui ouvre une page métier est redirigé vers
-  l'écran de connexion.
+  l'écran de connexion. ✅
 - Connexion valide : l'utilisateur arrive au tableau de bord et voit son
-  identité et son agence.
+  identité et son agence. ✅
 - Connexion invalide : le message d'erreur est visible et la session reste
-  non authentifiée.
+  non authentifiée. ✅
 - L'administrateur central voit les liens de gestion des agences, catégories
-  et utilisateurs; un employé ne les voit pas.
+  et utilisateurs; un employé ne les voit pas. ✅
 - Un employé essaie aussi d'ouvrir directement une URL réservée : il n'obtient
-  pas l'écran protégé et aucune donnée interdite ne s'affiche.
+  pas l'écran protégé et aucune donnée interdite ne s'affiche. ✅
 - La déconnexion termine la session; un accès ultérieur à une page protégée
-  requiert une nouvelle connexion.
+  requiert une nouvelle connexion. ✅
 
 Notions Playwright :
 - locators par rôle, nom accessible, label et texte;
