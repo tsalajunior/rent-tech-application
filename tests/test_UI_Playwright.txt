@@ -111,17 +111,17 @@ séparer au minimum par rôle et le garder hors du dépôt.
 Étape 2 — Création d'une location et interactions dynamiques (P0)
 -----------------------------------------------------------------
 Scénario nominal :
-- Depuis le tableau de bord, ouvrir « Nouvelle location ».
+- Depuis le tableau de bord, ouvrir « Nouvelle location ». ✅
 - Choisir une agence puis vérifier que le choix du client est cohérent avec
-  cette agence.
-- Rechercher un équipement par nom puis par référence dans les suggestions.
+  cette agence. ✅
+- Rechercher un équipement par nom puis par référence dans les suggestions. ✅
 - Ajouter un ou plusieurs équipements et vérifier leur présence dans le
-  récapitulatif.
+  récapitulatif. ✅
 - Modifier les dates et vérifier le calcul affiché du loyer, de la caution
-  (50 %) et du total comptoir.
-- Retirer un équipement et vérifier la mise à jour des montants.
+  (50 %) et du total comptoir. ✅
+- Retirer un équipement et vérifier la mise à jour des montants. ✅
 - Valider la location; vérifier le retour à l'écran attendu, puis retrouver
-  la location dans la liste et son détail.
+  la location dans la liste et son détail. ✅
 
 Scénarios d'erreur :
 - Envoyer le formulaire sans client ou sans équipement lorsque l'interface le

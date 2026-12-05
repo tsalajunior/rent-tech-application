@@ -27,6 +27,9 @@ docker compose -p renttech-ui-test -f docker-compose.ui-test.yml run --rm ui-tes
 Pour arrêter les services après :
 docker compose -p renttech-ui-test -f docker-compose.ui-test.yml down
 
+Pour réinitialiser les données fictives :
+docker compose -p renttech-ui-test -f docker-compose.ui-test.yml exec web-test python manage.py seed_ui_test_data --settings=config.settings_ui_test
+
 .\venv\Scripts\pytest.exe "tests\ui\Connexion, navigation et autorisations\test_auth_admin.py" --headed --slowmo=700 --base-url=http://127.0.0.1:8001
 
 

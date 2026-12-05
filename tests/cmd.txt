@@ -23,6 +23,7 @@ Navigateur : Firefox
 3. Exécuter le test et voir Firefox sur le bureau :
 
     .\venv\Scripts\pytest.exe "tests\ui\Connexion, navigation et autorisations\test_auth_admin.py" --headed --slowmo=700 --base-url=http://127.0.0.1:8001
+    .\venv\Scripts\pytest.exe "tests\ui\Création d'une location et interactions dynamiques\test_new_rental.py" --headed --slowmo=700 --base-url=http://127.0.0.1:8001
 
 `--headed` affiche la fenêtre Firefox. `--slowmo=700` ralentit les actions de
 700 ms pour suivre le parcours.
