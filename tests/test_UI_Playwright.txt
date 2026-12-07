@@ -152,12 +152,12 @@ pas seulement la valeur d'un champ caché ou un détail d'implémentation DOM.
 ----------------------------------------------------------------------
 Parcours de retour :
 - Ouvrir les actions d'une location active, choisir le retour et accepter la
-  boîte de confirmation.
+  boîte de confirmation. ✅
 - Vérifier l'état terminé, la date réelle, la libération de l'équipement et
-  les montants de caution/retard présentés.
-- Recharger la page et vérifier que l'état persiste.
-- Tenter un second retour et vérifier qu'une location déjà terminée ne peut
-  pas être clôturée une nouvelle fois.
+  les montants de caution/retard présentés. ✅
+- Recharger la page et vérifier que l'état persiste. ✅
+- Vérifier que l’action de retour n’est plus proposée pour une location terminée; 
+  le refus d’une soumission répétée est vérifié par un test Django. ✅
 
 Parcours d'annulation :
 - Annuler une location encore dans le délai de 24 heures et accepter la
