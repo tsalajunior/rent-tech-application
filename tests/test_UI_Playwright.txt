@@ -161,11 +161,11 @@ Parcours de retour :
 
 Parcours d'annulation :
 - Annuler une location encore dans le délai de 24 heures et accepter la
-  confirmation.
+  confirmation. ✅
 - Vérifier l'état annulé, les montants indicatifs (90 % du loyer et totalité
-  de la caution) et la disponibilité de l'équipement.
-- Pour une location dont le délai est dépassé, vérifier que l'action est
-  absente ou signalée comme impossible et que l'état ne change pas.
+  de la caution) et la disponibilité de l'équipement. ✅
+- Pour une location active créée depuis plus de 24 heures, vérifier que l’annulation 
+  est signalée comme impossible et que son statut reste inchangé. ✅
 
 Parcours de prolongation :
 - Ouvrir le détail d'une location active, fournir une nouvelle échéance

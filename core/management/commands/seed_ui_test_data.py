@@ -235,6 +235,9 @@ class Command(BaseCommand):
             status="en_cours",
             daily_rate=Decimal("5.00"),
         )
+        Location.objects.filter(pk=active_cancel.pk).update(
+            date_creation=timezone.now() - timedelta(hours=23)
+        )
         active_extension = self._create_rental(
             client=clients["alice"],
             agency=paris,
