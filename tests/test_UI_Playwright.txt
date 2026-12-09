@@ -169,13 +169,13 @@ Parcours d'annulation :
 
 Parcours de prolongation :
 - Ouvrir le détail d'une location active, fournir une nouvelle échéance
-  postérieure et valider.
+  postérieure et valider. ✅
 - Vérifier l'échéance affichée, le supplément, le nouveau total et la trace
-  de prolongation visible.
+  de prolongation visible. ✅
 - Fournir une date invalide ou antérieure/égale à l'échéance; vérifier les
-  erreurs et l'absence de prolongation enregistrée.
+  erreurs et l'absence de prolongation enregistrée. ✅
 - Avec un employé d'une autre agence, tenter d'ouvrir et de prolonger la
-  location d'une autre agence; vérifier le refus.
+  location d'une autre agence; vérifier le refus. ✅
 
 Notions Playwright :
 - menus d'actions et éléments conditionnels;
