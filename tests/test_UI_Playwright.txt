@@ -190,14 +190,14 @@ Notions Playwright :
 -------------------------------------------------------
 - Se connecter comme employé de l'agence A et vérifier que ses listes,
   clients, équipements, locations, statistiques et finances n'exposent pas
-  les données de l'agence B.
+  les données de l'agence B. ✅
 - Vérifier que les actions d'édition ne permettent pas de déplacer un client
-  vers l'autre agence.
+  vers l'autre agence. ✅
 - Saisir directement l'URL d'un détail de l'agence B avec le compte A.
 - Tenter une action sur une location de l'agence B et vérifier le refus, sans
-  modification de la location.
+  modification de la location. ✅
 - Répéter les parcours nécessaires comme administrateur central et vérifier
-  l'accès inter-agences prévu.
+  l'accès inter-agences prévu. ✅
 
 Notions Playwright :
 - contextes de navigateur indépendants pour isoler cookies et sessions;
