@@ -211,14 +211,14 @@ Notions Playwright :
 Étape 5 — Gestion des données et formulaires (P1)
 ------------------------------------------------
 Parcours à couvrir avec les rôles permis :
-- créer et modifier un client;
-- créer ou modifier un équipement et vérifier la recherche par nom/référence;
+- créer et modifier un client; ✅
+- créer ou modifier un équipement et vérifier la recherche par nom/référence; ✅
 - créer/modifier une catégorie et vérifier le refus de suppression si des
-  équipements lui sont rattachés;
+  équipements lui sont rattachés; ✅
 - créer/modifier une agence comme administrateur et vérifier le refus de
-  suppression si des données y sont liées;
+  suppression si des données y sont liées; ✅
 - créer un employé rattaché à une agence et vérifier qu'il ne reçoit pas les
-  droits d'administrateur;
+  droits d'administrateur; ✅
 - vérifier les erreurs de saisie et la conservation des valeurs déjà entrées.
 
 Notions Playwright :

@@ -7,6 +7,8 @@ créer les services web-test et ui-tests dans Compose
 Comptes de test — 
 mot de passe commun : RentTechUiTest!2468
 
+.\venv\Scripts\pytest.exe "tests\ui\Cloisonnement et rôles entre deux agences\test_check_lists.py" --headed --slowmo=700 --base-url=http://127.0.0.1:8001
+
 ui_admin
 ui_employee_a
 ui_employee_b
