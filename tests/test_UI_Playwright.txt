@@ -233,12 +233,12 @@ Notions Playwright :
 Étape 6 — Listes, recherche, filtres et pagination (P1)
 ------------------------------------------------------
 - Dans les listes de clients et locations, utiliser les filtres disponibles
-  et vérifier les résultats visibles.
-- Tester une période prédéfinie et une période personnalisée.
+  et vérifier les résultats visibles. ✅
+- Tester une période prédéfinie et une période personnalisée. ✅
 - Parcourir les pages suivantes/précédentes; vérifier que filtres et tri restent
-  présents après navigation.
-- Vérifier l'état vide lorsque aucun résultat ne correspond.
-- Ouvrir le menu d'actions d'une ligne et accéder au détail correspondant.
+  présents après navigation. ✅
+- Vérifier l'état vide lorsque aucun résultat ne correspond. ✅
+- Ouvrir le menu d'actions d'une ligne et accéder au détail correspondant. ✅
 
 Notions Playwright :
 - lignes et cellules de tableau, nombre d'éléments et contenu exact;

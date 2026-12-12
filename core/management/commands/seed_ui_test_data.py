@@ -45,6 +45,13 @@ EQUIPMENT_REFERENCES = (
 class Command(BaseCommand):
     help = "Recrée les données fictives réservées aux tests UI RentTech."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--pagination-only",
+            action="store_true",
+            help="Ajoute les équipements de pagination sans supprimer les données existantes.",
+        )
+
     def handle(self, *args, **options):
         database = settings.DATABASES["default"]
         if (
@@ -54,6 +61,17 @@ class Command(BaseCommand):
             raise CommandError(
                 "Refus de modifier une base autre que la base UI de test."
             )
+
+        if options["pagination_only"]:
+            with transaction.atomic():
+                self._create_pagination_equipment()
+            self.stdout.write(
+                self.style.SUCCESS(
+                    "Ajout des équipements de pagination terminé. "
+                    "Les données existantes ont été conservées."
+                )
+            )
+            return
 
         with transaction.atomic():
             self._delete_ui_fixtures()
@@ -213,6 +231,12 @@ class Command(BaseCommand):
                 lyon,
             ),
         }
+        self._create_pagination_equipment(
+            paris=paris,
+            lyon=lyon,
+            informatique=informatique,
+            audiovisuel=audiovisuel,
+        )
 
         today = timezone.localdate()
         active_return = self._create_rental(
@@ -321,6 +345,51 @@ class Command(BaseCommand):
             active_extension,
             "ui-seed:location-created:employee-b",
         )
+
+    def _create_pagination_equipment(
+        self,
+        *,
+        paris=None,
+        lyon=None,
+        informatique=None,
+        audiovisuel=None,
+    ):
+        paris = paris or Agence.objects.filter(nom=AGENCY_NAMES[0]).first()
+        lyon = lyon or Agence.objects.filter(nom=AGENCY_NAMES[1]).first()
+        informatique = informatique or Categorie.objects.filter(
+            nom=CATEGORY_NAMES[0]
+        ).first()
+        audiovisuel = audiovisuel or Categorie.objects.filter(
+            nom=CATEGORY_NAMES[1]
+        ).first()
+
+        if not all((paris, lyon, informatique, audiovisuel)):
+            raise CommandError(
+                "Les agences et catégories UI doivent exister avant "
+                "l'ajout des équipements de pagination."
+            )
+
+        for agency, prefix in ((paris, "UI-A-PAGINATION"), (lyon, "UI-B-PAGINATION")):
+            for index in range(1, 11):
+                reference = f"{prefix}-{index:03d}"
+                category = informatique if index % 3 else audiovisuel
+                status = (
+                    "maintenance"
+                    if index == 10
+                    else "loue"
+                    if index == 9
+                    else "disponible"
+                )
+                Equipement.objects.get_or_create(
+                    reference=reference,
+                    defaults={
+                        "nom": f"Equipement pagination {agency.ville} {index:02d}",
+                        "prix_journalier": Decimal(str(12 + index)),
+                        "statut": status,
+                        "categorie": category,
+                        "agence": agency,
+                    },
+                )
 
     def _create_employee(self, username, email, agency):
         employee = User.objects.create_user(
