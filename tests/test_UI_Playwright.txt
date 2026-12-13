@@ -250,15 +250,15 @@ Notions Playwright :
 
 Étape 7 — Tableau de bord, statistiques et finances (P1)
 -------------------------------------------------------
-- Vérifier les indicateurs du tableau de bord avec des données de test connues.
+- Vérifier les indicateurs du tableau de bord avec des données de test connues. ✅
 - Dans les statistiques, filtrer par période et statut; vérifier graphiques,
-  légendes et indicateurs accessibles.
+  légendes et indicateurs accessibles. ✅
 - Dans les finances, appliquer une période et, comme administrateur, une
-  agence; vérifier les indicateurs et les lignes de locations en attente.
+  agence; vérifier les indicateurs et les lignes de locations en attente. ✅
 - Avec un employé, vérifier que le filtre d'agence inter-agences n'est pas
-  proposé et que les résultats restent bornés à son agence.
+  proposé et que les résultats restent bornés à son agence. ✅
 - Soumettre des filtres invalides et vérifier l'affichage d'une erreur sans
-  page cassée.
+  page cassée. ✅
 
 Notions Playwright :
 - assertions de texte et de données dans plusieurs sections;

@@ -13,7 +13,8 @@ if DATABASES["default"]["HOST"] not in {"db-test", "127.0.0.1"}:
         "Les tests UI doivent se connecter au service PostgreSQL de test."
     )
 
-DEBUG = True
+DEBUG = False
+UI_TEST_MODE = True
 SECRET_KEY = "renttech-ui-tests-only-secret-key"
 UI_TEST_PASSWORD = "RentTechUiTest!2468"
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "web-test", "testserver"]

@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page non trouvée - RentTech</title>
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="{% static 'core/manifest.webmanifest' %}">
+    <link rel="icon" type="image/png" href="{% static 'core/images/renttech-icon-192.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'core/images/renttech-icon-180.png' %}">
+    <link rel="stylesheet" href="{% static 'core/css/output.css' %}">
+</head>
+
+<body class="bg-renttech-offwhite text-renttech-darktext font-sans antialiased min-h-screen flex items-center justify-center">
+    <main class="max-w-lg w-full mx-4">
+        <section class="bg-white border border-gray-100 rounded-xl shadow-lg px-8 py-10 text-center">
+            <div class="text-7xl font-bold text-renttech-primary mb-2" aria-hidden="true">404</div>
+            <h1 class="text-2xl font-bold text-renttech-dark mb-3">Page not found (404)</h1>
+            <p class="text-gray-600 mb-8">
+                Désolé, la page ou la ressource demandée n'existe pas ou n'est plus disponible.
+            </p>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'core:dashboard' %}"
+                   class="inline-flex items-center justify-center w-full sm:w-auto bg-renttech-primary hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-md transition shadow">
+                    Retourner au tableau de bord
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}"
+                   class="inline-flex items-center justify-center w-full sm:w-auto bg-renttech-primary hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-md transition shadow">
+                    Aller à la page de connexion
+                </a>
+            {% endif %}
+        </section>
+    </main>
+</body>
+
+</html>

@@ -70,6 +70,38 @@ class LocationUrlTests(SimpleTestCase):
         )
 
 
+class Custom404Tests(TestCase):
+    @override_settings(DEBUG=False)
+    def test_anonymous_user_is_redirected_to_login_from_404(self):
+        response = self.client.get("/lien-invalide/")
+
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Page not found (404)", status_code=404)
+        self.assertContains(response, 'href="/login/"', status_code=404)
+        self.assertContains(response, "Aller à la page de connexion", status_code=404)
+        self.assertNotContains(response, 'href="/"', status_code=404)
+
+    @override_settings(DEBUG=False)
+    def test_authenticated_user_is_redirected_to_dashboard_from_404(self):
+        user = User.objects.create_user(
+            username="404-user",
+            password="404-password",
+        )
+        self.client.force_login(user)
+
+        response = self.client.get("/lien-invalide/")
+
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Page not found (404)", status_code=404)
+        self.assertContains(
+            response,
+            f'href="{reverse("core:dashboard")}"',
+            status_code=404,
+        )
+        self.assertContains(response, "Retourner au tableau de bord", status_code=404)
+        self.assertNotContains(response, 'href="/login/"', status_code=404)
+
+
 class PwaTests(SimpleTestCase):
     def test_manifest_declares_installable_app_and_valid_icon_sizes(self):
         manifest_path = (
