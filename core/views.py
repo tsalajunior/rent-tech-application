@@ -115,9 +115,13 @@ def _arrondir_montant(montant):
     return montant.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-def _csv_response(filename, headers, rows):
+def _csv_response(filename, headers, rows, metadata=None):
     output = StringIO(newline="")
     writer = csv.writer(output)
+    if metadata:
+        for line in metadata:
+            writer.writerow((line,))
+        writer.writerow(())
     writer.writerow(headers)
     for row in rows:
         writer.writerow(
@@ -723,6 +727,13 @@ def exporter_equipements_csv(request):
         request.user,
         Equipement.objects.select_related("categorie", "agence").order_by("pk"),
     )
+    today = timezone.localdate()
+    start = today.replace(day=1)
+    end = today.replace(day=calendar.monthrange(today.year, today.month)[1])
+    if not request.user.is_superuser:
+        agency_name = request.user.profil.agence.nom
+    else:
+        agency_name = "Toutes les agences"
     rows = (
         (
             equipement.pk,
@@ -739,6 +750,12 @@ def exporter_equipements_csv(request):
         "equipements.csv",
         ("#ID", "Référence", "Nom", "Prix journalier", "Statut", "Catégorie", "Agence"),
         rows,
+        metadata=(
+            f"Période : Du {start:%d/%m/%Y} au {end:%d/%m/%Y}",
+            f"Agence : {agency_name}",
+            f"Généré le : {timezone.localtime():%d/%m/%Y à %H:%M} "
+            f"— {request.user.username}",
+        ),
     )
 
 

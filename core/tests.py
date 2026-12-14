@@ -1337,7 +1337,10 @@ class CsvExportTests(TestCase):
                 self.assertTrue(
                     response["Content-Disposition"].endswith(".csv\"")
                 )
-                self.assertEqual(rows[0], expected_headers)
+                header_index = 0
+                if route_name == "core:exporter_equipements_csv":
+                    header_index = 4
+                self.assertEqual(rows[header_index], expected_headers)
                 self.assertGreaterEqual(len(rows), 2)
 
         user_csv = self.client.get(reverse("core:exporter_utilisateurs_csv"))

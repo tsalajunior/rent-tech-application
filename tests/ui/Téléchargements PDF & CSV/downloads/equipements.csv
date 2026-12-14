@@ -1,0 +1,21 @@
+﻿Période : Du 01/12/2026 au 31/12/2026
+Agence : UI Test - Paris
+Généré le : 14/12/2026 à 23:24 — ui_employee_a
+
+#ID,Référence,Nom,Prix journalier,Statut,Catégorie,Agence
+395,UI-A-LAPTOP-001,Ordinateur portable UI Paris,25.00,Disponible,UI Test - Informatique,UI Test - Paris
+396,UI-A-CAMERA-001,Camera UI Paris,40.00,En maintenance,UI Test - Audiovisuel,UI Test - Paris
+397,UI-A-PROJECTOR-001,Projecteur UI Paris,20.00,Loué,UI Test - Audiovisuel,UI Test - Paris
+398,UI-A-TABLET-001,Tablette UI Paris,8.00,Loué,UI Test - Informatique,UI Test - Paris
+399,UI-A-MONITOR-001,Ecran UI Paris,10.00,Loué,UI Test - Informatique,UI Test - Paris
+400,UI-A-HEADSET-001,Casque UI Paris,5.00,Loué,UI Test - Audiovisuel,UI Test - Paris
+404,UI-A-PAGINATION-001,Equipement pagination Paris 01,13.00,Disponible,UI Test - Informatique,UI Test - Paris
+405,UI-A-PAGINATION-002,Equipement pagination Paris 02,14.00,Disponible,UI Test - Informatique,UI Test - Paris
+406,UI-A-PAGINATION-003,Equipement pagination Paris 03,15.00,Disponible,UI Test - Audiovisuel,UI Test - Paris
+407,UI-A-PAGINATION-004,Equipement pagination Paris 04,16.00,Disponible,UI Test - Informatique,UI Test - Paris
+408,UI-A-PAGINATION-005,Equipement pagination Paris 05,17.00,Disponible,UI Test - Informatique,UI Test - Paris
+409,UI-A-PAGINATION-006,Equipement pagination Paris 06,18.00,Disponible,UI Test - Audiovisuel,UI Test - Paris
+410,UI-A-PAGINATION-007,Equipement pagination Paris 07,19.00,Disponible,UI Test - Informatique,UI Test - Paris
+411,UI-A-PAGINATION-008,Equipement pagination Paris 08,20.00,Disponible,UI Test - Informatique,UI Test - Paris
+412,UI-A-PAGINATION-009,Equipement pagination Paris 09,21.00,Loué,UI Test - Audiovisuel,UI Test - Paris
+413,UI-A-PAGINATION-010,Equipement pagination Paris 10,22.00,En maintenance,UI Test - Informatique,UI Test - Paris

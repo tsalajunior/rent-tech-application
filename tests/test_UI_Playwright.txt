@@ -271,11 +271,11 @@ Notions Playwright :
 Étape 8 — Téléchargements PDF/CSV (P1)
 --------------------------------------
 - Depuis une location, télécharger le reçu PDF et vérifier que le navigateur
-  déclenche le téléchargement avec un nom et un type attendus.
-- Depuis les finances, télécharger le rapport PDF avec les filtres choisis.
-- Télécharger les exports CSV des listes disponibles.
+  déclenche le téléchargement avec un nom et un type attendus. ✅
+- Depuis les finances, télécharger le rapport PDF avec les filtres choisis. ✅
+- Télécharger les exports CSV des listes disponibles. ✅
 - Vérifier le nom du fichier et que le contenu correspond au filtre et au rôle
-  de l'utilisateur, sans donnée de l'autre agence.
+  de l'utilisateur, sans donnée de l'autre agence. ✅
 
 Notions Playwright :
 - événements de téléchargement et nom de fichier;
