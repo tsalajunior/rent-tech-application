@@ -289,12 +289,12 @@ encaissé ou remboursé.
 
 Étape 9 — Notifications (P1)
 ----------------------------
-- Ouvrir la liste de notifications et vérifier le compteur non lu.
+- Ouvrir la liste de notifications et vérifier le compteur non lu. ✅
 - Ouvrir une notification, vérifier la navigation vers sa cible et son passage
-  à l'état lu.
-- Vérifier qu'un autre employé ne peut pas ouvrir la notification du premier.
+  à l'état lu. ✅
+- Vérifier qu'un autre employé ne peut pas ouvrir la notification du premier. ✅
 - Vérifier les notifications générées par les actions visibles pertinentes,
-  sans dépendre d'une heure réelle d'exécution du planificateur.
+  sans dépendre d'une heure réelle d'exécution du planificateur. ✅
 
 Notions Playwright :
 - navigation depuis un élément de liste;
